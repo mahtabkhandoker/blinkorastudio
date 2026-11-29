@@ -18,13 +18,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AuthApiError, createAuthApi, type AuthUser } from "@/lib/api/auth";
+import { AuthApiError, createAuthApi, type AuthUser, type UserRole } from "@/lib/api/auth";
 import { getOrderApiUrl } from "@/lib/api/orders";
 
 export type AuthUserView = {
   id: string;
   name: string;
   email: string;
+  role: UserRole;
 };
 
 type AuthContextValue = {
@@ -34,6 +35,7 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string) => Promise<void>;
   logout: () => Promise<void>;
+  refresh: () => Promise<void>;
   clearError: () => void;
 };
 
@@ -42,7 +44,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const DEFAULT_API_URL = "http://localhost:8000";
 
 function toView(user: AuthUser): AuthUserView {
-  return { id: user.id, name: user.display_name, email: user.email };
+  return { id: user.id, name: user.display_name, email: user.email, role: user.role };
 }
 
 function describe(caught: unknown): string {
@@ -126,9 +128,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearError = useCallback(() => setError(null), []);
 
+  // Re-asks the backend "who is this cookie for" without a full page
+  // reload. The role on the cached `user` object only changes when this
+  // runs (mount, login/register, or an explicit call) — a server-side
+  // promotion/revocation mid-session otherwise never reaches a client
+  // that's still holding the pre-promotion value. Session-gated layouts
+  // (e.g. admin) call this on entry so they always check the live role.
+  const refresh = useCallback(async () => {
+    try {
+      const me = await api.me();
+      setUser(toView(me));
+    } catch {
+      setUser(null);
+    }
+  }, [api]);
+
   const value = useMemo(
-    () => ({ user, isLoading, error, login, register, logout, clearError }),
-    [user, isLoading, error, login, register, logout, clearError],
+    () => ({ user, isLoading, error, login, register, logout, refresh, clearError }),
+    [user, isLoading, error, login, register, logout, refresh, clearError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

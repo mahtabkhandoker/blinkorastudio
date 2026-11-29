@@ -40,7 +40,8 @@
       "videos": "Videos",
       "brand": "Brand",
       "packages": "Packages / Credits",
-      "settings": "Settings"
+      "settings": "Settings",
+      "admin": "Admin"
     },
     "status": {
       "active": "Active",
@@ -227,6 +228,111 @@
       "invalid": "That answer couldn't be accepted. Please try again.",
       "unauthorized": "Your session has expired. Please sign in again.",
       "generic": "Something went wrong. Please try again."
+    }
+  },
+  "admin": {
+    "nav": {
+      "overview": "Overview",
+      "orders": "Orders",
+      "backToDashboard": "Back to dashboard"
+    },
+    "forbidden": {
+      "title": "Admin access required",
+      "body": "Your account doesn't have operator access. If you believe this is a mistake, ask whoever manages this deployment to run the admin provisioning script for your account.",
+      "backLink": "Back to dashboard"
+    },
+    "common": {
+      "loading": "Loading…",
+      "retry": "Try again",
+      "unavailable": "Could not reach the server. Please try again.",
+      "notFound": "Not found.",
+      "simulatedBadge": "Simulated — no real video produced",
+      "realBadge": "Real delivery"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Live counts from the order database.",
+      "totalOrders": "Total orders",
+      "pendingOrders": "Pending",
+      "confirmedOrders": "Confirmed (no generation)",
+      "generatingOrders": "Generating",
+      "generatedOrders": "Generated",
+      "failedOrders": "Failed",
+      "flaggedOrders": "Flagged for review",
+      "simulatedNotice": "This environment uses a mock video provider. \"Generated\" orders have a simulated status only — no real video file was produced or delivered."
+    },
+    "orders": {
+      "title": "Orders",
+      "searchPlaceholder": "Search order number, customer email or product…",
+      "search": "Search",
+      "filters": {
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "channel": "Channel",
+        "allChannels": "All channels",
+        "flagged": "Flagged",
+        "all": "All",
+        "flaggedOnly": "Flagged only",
+        "notFlagged": "Not flagged",
+        "sortBy": "Sort by",
+        "sortDir": "Direction",
+        "asc": "Ascending",
+        "desc": "Descending",
+        "sort": {
+          "updated_at": "Last updated",
+          "created_at": "Created",
+          "status": "Status",
+          "number": "Order number"
+        }
+      },
+      "table": {
+        "number": "Order",
+        "customer": "Customer",
+        "product": "Product",
+        "status": "Status",
+        "channel": "Channel",
+        "updated": "Updated",
+        "flags": "Flags"
+      },
+      "pagination": {
+        "pageOf": "Page {page} of {totalPages}",
+        "totalResults": "{total} orders",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "empty": "No orders match these filters.",
+      "flaggedBadge": "{count, plural, one {# flag} other {# flags}}"
+    },
+    "detail": {
+      "backToOrders": "Back to orders",
+      "customer": "Customer",
+      "memberSince": "Customer since {date}",
+      "orderMeta": "Order",
+      "channel": "Channel",
+      "format": "Format",
+      "locale": "Locale",
+      "created": "Created",
+      "updated": "Last updated",
+      "assets": "Uploaded assets",
+      "noAssets": "No photos uploaded yet.",
+      "logo": "Logo",
+      "answers": "Collected answers",
+      "noAnswers": "No answers collected yet.",
+      "plan": "Creative plan (operator view)",
+      "internalNotice": "Internal only — prompts and negative constraints below are never shown to the seller.",
+      "shot": "Shot {n}",
+      "prompt": "Prompt",
+      "negativePrompt": "Negative prompt",
+      "changeNote": "Customer-requested change",
+      "noPlan": "No plan has been built for this order yet.",
+      "generation": "Generation",
+      "provider": "Provider",
+      "noGeneration": "No generation has been submitted for this order.",
+      "flags": "Operator flags",
+      "noFlags": "No flags — nothing needs attention.",
+      "history": "Confirmation / event history",
+      "noHistory": "No events logged yet.",
+      "orderLine": "Order log line"
     }
   }
 }

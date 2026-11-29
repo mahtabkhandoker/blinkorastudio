@@ -12,10 +12,13 @@
 
 const CSRF_COOKIE_NAME = "blinkora_csrf";
 
+export type UserRole = "customer" | "operator";
+
 export type AuthUser = {
   id: string;
   email: string;
   display_name: string;
+  role: UserRole;
   created_at: string;
 };
 
