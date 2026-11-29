@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { LogoMark, PlusIcon, SettingsIcon, VideoIcon, CreditIcon, SparklesIcon } from "@/components/ui/icons";
+import { LogoMark, PlusIcon, SettingsIcon, VideoIcon, CreditIcon, SparklesIcon, ShieldIcon } from "@/components/ui/icons";
 import { useAuth } from "@/lib/auth/auth-context";
 import { Button } from "@/components/ui/Button";
 
@@ -20,6 +20,10 @@ export function DashboardSidebar() {
     { href: "/dashboard/packages", label: t("nav.packages"), icon: CreditIcon },
     { href: "/dashboard/settings", label: t("nav.settings"), icon: SettingsIcon },
   ];
+
+  if (user?.role === "operator") {
+    navItems.push({ href: "/admin", label: t("nav.admin"), icon: ShieldIcon });
+  }
 
   return (
     <aside className="flex h-full w-full flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
