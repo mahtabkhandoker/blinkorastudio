@@ -110,6 +110,12 @@ class OrderService:
     def list_mine(self, owner_user_id: str) -> list[Order]:
         return self._repo.list_by_owner(owner_user_id)
 
+    def provider_is_simulated(self) -> bool:
+        """Whether the configured video provider is the mock (no real video
+        is ever produced). Used by the admin dashboard to label generation
+        status truthfully instead of implying a real deliverable exists."""
+        return self._provider.is_simulated
+
     def get_unchecked(self, order_id: str) -> Order:
         """No ownership check: for the operator route and whitebox tests
         only. Never call this from a customer-facing path."""

@@ -68,7 +68,12 @@ def _clear_settings_cache(tmp_path, monkeypatch):
     _login_limiter.reset()
     _register_limiter.reset()
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE auth_sessions, identity_links, orders, users, order_sequence RESTART IDENTITY CASCADE"))
+        conn.execute(
+            text(
+                "TRUNCATE admin_audit_log, auth_sessions, identity_links, orders, users, order_sequence "
+                "RESTART IDENTITY CASCADE"
+            )
+        )
     yield
     get_settings.cache_clear()
     reset_order_service()

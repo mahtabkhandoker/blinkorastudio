@@ -51,7 +51,9 @@ def _set_session_cookie(response: Response, settings: Settings, raw_token: str) 
 
 
 def _user_view(user) -> UserView:
-    return UserView(id=user.id, email=user.email, display_name=user.display_name, created_at=user.created_at)
+    return UserView(
+        id=user.id, email=user.email, display_name=user.display_name, role=user.role, created_at=user.created_at
+    )
 
 
 @router.post("/register", response_model=UserView, status_code=201)

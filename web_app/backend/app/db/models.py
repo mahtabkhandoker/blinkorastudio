@@ -126,6 +126,24 @@ class OrderRecord(Base):
     )
 
 
+class AdminAuditLog(Base):
+    """One row per admin-authenticated read or action against operator-only
+    data. Written inside the same request (`app/services/admin/audit.py`),
+    never batched, so an audit trail exists even if the process crashes
+    right after. Nothing here is ever surfaced to a customer-facing route."""
+
+    __tablename__ = "admin_audit_log"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    actor_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(100), nullable=False)
+    resource_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    resource_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    meta: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
 class OrderSequence(Base):
     """Single-row counter for human-readable order numbers (`ORD-000142`).
     Incremented under `SELECT ... FOR UPDATE` so concurrent workers never

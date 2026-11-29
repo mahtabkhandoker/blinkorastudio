@@ -117,6 +117,43 @@ overwrites, `--apply` to commit:
   --apply
 ```
 
+## Admin dashboard (P0.6)
+
+- `role` on `users` was already `"customer" | "operator"` (P0.5); the admin
+  dashboard is the first thing that reads it. There is still no API path
+  that sets it — the only way to create an operator is
+  `scripts/promote_admin.py` (dry-run by default, `--apply` to commit; see
+  its docstring), run directly against the database by whoever manages the
+  deployment:
+  ```bash
+  .venv/bin/python -m scripts.promote_admin --email ops@example.com --apply
+  ```
+- `app/api/deps.py::require_operator` gates every route in
+  `app/api/routes/admin.py` (`GET /api/admin/overview`,
+  `GET /api/admin/orders`, `GET /api/admin/orders/{id}`,
+  `GET /api/admin/orders/{id}/assets/{asset_id}/content`). A non-operator
+  session gets `403 FORBIDDEN`; no session gets `401`. There is no
+  mutating admin route in this milestone — manual order editing, video
+  generation and delivery are explicitly out of scope.
+- Every admin route writes one row to `admin_audit_log`
+  (`app/services/admin/audit.py`) in the same request transaction: actor,
+  action, resource type/id, query params, IP. Nothing here is surfaced to
+  a customer-facing client.
+- `app/services/admin/service.py` queries the `orders`/`users` tables
+  directly (joined, searched, sorted, paginated) rather than going through
+  `OrderRepository` — this only sees data when `ORDER_STORE=postgres`,
+  which is the default. `tests/test_admin.py` sets this explicitly per
+  test, the same way `tests/test_postgres_persistence.py` already does.
+- "Flagged" orders (`app/services/admin/flags.py`) are a failed
+  generation, the plan builder's own `operator_flags` (e.g. an
+  untranslatable Bengali product description, a glare photo kept anyway),
+  or an asset accepted with a quality warning — all signals the P0 order
+  workflow already recorded; nothing new is inferred.
+- The order-detail view is the only place the English generation prompt
+  and negative-prompt terms are ever returned over HTTP outside the
+  existing token-gated `/api/internal/orders/{id}` route — both are
+  operator-only.
+
 ## Known limitations
 
 - The rate limiter and the `OrderService` in-process lock are
@@ -135,3 +172,14 @@ overwrites, `--apply` to commit:
 - WhatsApp identity linking has a reserved table (`identity_links`) and a
   verification requirement documented above, but no OTP flow is
   implemented — there is no WhatsApp integration in this milestone.
+- The admin orders list computes each row's title/flags in Python after a
+  bounded (`page_size`) DB fetch, which is fine at pilot scale but would
+  want those derived at write time (e.g. promoted JSONB-generated columns)
+  before the `orders` table reaches six figures of rows.
+- `require_operator` is a single role check; there is no per-operator
+  scoping (e.g. "read-only auditor" vs "full operator") and no
+  session-level MFA. Treat any operator account as fully trusted, and keep
+  the provisioning script's access itself tightly controlled — it *is*
+  the admin boundary.
+- Admin audit rows are written in the same request and never pruned;
+  there is no retention/export job yet.

@@ -45,4 +45,5 @@ class UserView(BaseModel):
     id: str
     email: str
     display_name: str
+    role: str
     created_at: datetime
